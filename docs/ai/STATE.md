@@ -7,49 +7,49 @@
 
 ## Fase atual
 
-**Fase 1 — Fundação** — ver [`docs/phases/fase-01-fundacao.md`](../phases/fase-01-fundacao.md)
-para escopo e DoD completos (proposta inicial de 2026-08-13, ainda a
-confirmar com o estudante). Roteiro completo das próximas fases em
-[`docs/phases/README.md`](../phases/README.md).
+**Fase 1 — Fundação: ✅ concluída em 2026-08-13.** Todo o Definition of Done
+foi fechado — ver [`docs/phases/fase-01-fundacao.md`](../phases/fase-01-fundacao.md)
+para o histórico completo (escopo, decisões, retrospectiva).
 
-Status: 🔴 no ponto de partida real — o repositório contém apenas o scaffold
-padrão gerado por `flutter create`, sem nenhuma customização de arquitetura,
-dependência ou documentação aplicada ainda.
+**Próxima: Fase 2 — Modelo e persistência**, ainda não iniciada. Ver
+[`docs/phases/fase-02-modelo-e-persistencia.md`](../phases/fase-02-modelo-e-persistencia.md)
+(esqueleto, sem escopo/DoD fechado ainda) e o roteiro completo em
+[`docs/phases/README.md`](../phases/README.md).
 
 ## O que existe de fato no código (verificado em 2026-08-13)
 
-- Projeto Flutter criado via `flutter create` (nome do pacote: `movaflow`).
-- `lib/main.dart`: o app contador padrão do template (`MyApp`/`MyHomePage`,
-  "You have pushed the button this many times..."). Nenhuma tela própria do
-  MovaFlow foi escrita ainda.
-- `pubspec.yaml`: só as dependências padrão do template
-  (`flutter`, `cupertino_icons`, `flutter_lints`). **Riverpod e GoRouter
-  ainda não foram adicionados.**
-- Módulo Android: `MainActivity.kt` é o padrão do template
-  (`class MainActivity : FlutterActivity()`), sem nenhuma lógica própria.
-  Namespace/applicationId já correto: `com.github.moisesmarq.movaflow`.
-  `minSdk` ainda **não** foi fixado em 26 — está usando o default do
-  Flutter (`flutter.minSdkVersion`).
-- Módulo iOS: presente (padrão do template), fora do escopo do projeto por
-  enquanto.
-- `test/widget_test.dart`: ainda o teste padrão do contador (não testa nada
-  do MovaFlow).
-- **Não há repositório git** (`git init` nunca rodou).
-- **Não existe `docs/`** além do que está sendo criado agora nesta sessão
-  (`docs/ai/`). Não há `docs/phases/`, `docs/adr/`, `BACKLOG.md`,
-  `ARCHITECTURE.md`, `CHANGELOG.md`.
-
-## Nota sobre a sessão anterior
-
-Uma versão anterior deste `STATE.md` (vista apenas dentro do contexto de uma
-conversa passada, nunca gravada em disco) afirmava que várias dessas coisas
-já tinham sido feitas — estrutura feature-first, bridge
-`MethodChannel`/`EventChannel`, modelos de automação em Dart e Kotlin, dois
-ADRs, tema Material 3, tela `AutomationsListScreen` via Riverpod. Nada disso
-foi encontrado no repositório real ao verificar diretamente os arquivos
-nesta sessão (2026-08-13). Está sendo tratado como trabalho que **não foi
-persistido** — o planejamento e a metodologia (`PROMPT.md`) continuam
-válidos, mas o progresso relatado foi zerado para bater com a realidade.
+- Repositório git inicializado, 4 commits (scaffold+docs iniciais, deps,
+  estrutura+tela+router, bridge nativa).
+- `pubspec.yaml`: dependências base adicionadas —
+  `flutter_riverpod 3.3.2` e `go_router 17.5.0`, além do padrão do template.
+- Estrutura de pastas feature-first:
+  - `lib/core/theme/app_theme.dart` — tema Material 3 claro/escuro.
+  - `lib/core/router/app_router.dart` — GoRouter, uma única rota (`/`).
+  - `lib/core/native/native_automation_service.dart` — abstração do
+    `MethodChannel` nativo.
+  - `lib/features/automations/domain/models/automation.dart` — modelo
+    `Automation`/`AutomationTrigger`/`AutomationAction` (JSON declarativo,
+    `toJson`/`fromJson` manuais).
+  - `lib/features/automations/presentation/screens/automations_list_screen.dart`
+    — tela inicial, estado vazio, lê de providers Riverpod (ainda sem
+    persistência real).
+- `lib/main.dart` reescrito: `ProviderScope` + `MaterialApp.router`.
+- Android: `MainActivity.kt` trata o método `"ping"` via `MethodChannel`
+  (canal `com.github.moisesmarq.movaflow/automations`) — esqueleto da
+  bridge, sem motor de execução real. `EventChannel` ainda não existe
+  (proposital — fica para a Fase 5).
+- `test/widget_test.dart` atualizado: testa a tela real do MovaFlow (estado
+  vazio), não mais o contador padrão.
+- Validado nesta sessão: `flutter analyze` e `flutter test` passam,
+  `flutter build apk --debug` compila sem erro, app instalado e executado
+  num emulador real sem crash, bridge nativa respondendo (`"pong"` visível
+  na tela). **Sincronização no Android Studio confirmada pelo estudante.**
+- `docs/adr/0001-automacoes-como-json-declarativo.md`: primeiro ADR,
+  **aceito** — formaliza a decisão de automações como JSON declarativo,
+  nunca código executável.
+- `minSdk` ainda **não** foi fixado em 26 — continua no default do Flutter
+  (decisão em aberto, ver abaixo). Módulo iOS presente (padrão do
+  template), fora do escopo do projeto.
 
 ## Decisões em aberto (precisam de confirmação do estudante)
 
@@ -57,23 +57,23 @@ válidos, mas o progresso relatado foi zerado para bater com a realidade.
   adaptive icons sem fallback e por ser um piso confortável para
   WorkManager/BLE em fases futuras) — precisa ser confirmado e de fato
   escrito em `android/app/build.gradle.kts` quando formos mexer nisso.
-- **`freezed`/`json_serializable`**: ainda não decidido se entram já na Fase
-  1 ou se os modelos Dart começam com `toJson`/`fromJson` escritos à mão
-  para reduzir fricção de setup (evitando `build_runner` logo de cara).
+- **`freezed`/`json_serializable`**: ainda não decidido se entram na Fase 2
+  (quando o modelo de dados tende a crescer) ou se os modelos Dart
+  continuam com `toJson`/`fromJson` escritos à mão.
 - **Schema compartilhado Dart/Kotlin**: ainda não decidido se os modelos de
   automação em Dart e Kotlin serão mantidos manualmente em sincronia ou se
-  vale definir um schema único (ex.: JSON Schema) desde já.
+  vale definir um schema único (ex.: JSON Schema) quando o modelo Kotlin
+  for criado (Fase 2/3).
 
 ## Próximo passo sugerido
 
-1. Rodar `git init` no projeto (ainda não é um repositório git).
-2. Revisar com o estudante o escopo/DoD propostos em
-   `docs/phases/fase-01-fundacao.md` (e o roteiro geral em
-   `docs/phases/README.md`) — ajustar antes de tratar como compromisso, já
-   que foram redigidos numa proposta inicial, não numa sessão de
-   "Analisar/Planejar" conjunta de verdade.
-3. A partir daí, planejar as tarefas pequenas (adicionar Riverpod/GoRouter,
-   criar a estrutura feature-first, primeira tela, esqueleto da bridge
-   Flutter↔Kotlin) e implementar incrementalmente, validando cada passo.
-4. Criar o primeiro ADR real quando a primeira decisão de arquitetura for de
-   fato implementada (ex.: ao introduzir a bridge nativa).
+1. Fazer o "Analisar" real da Fase 2 junto com o estudante: onde persistir
+   localmente (`SharedPreferences` vs. `Hive` vs. `sqflite`), se o schema
+   compartilhado Dart/Kotlin entra agora, se `freezed`/`json_serializable`
+   valem a pena neste ponto — ver as perguntas em aberto já listadas em
+   `docs/phases/fase-02-modelo-e-persistencia.md`.
+2. A partir das respostas, escrever o escopo/DoD completo da Fase 2 nesse
+   mesmo arquivo (hoje é só um esqueleto).
+3. Planejar as tarefas pequenas e implementar incrementalmente, com a mesma
+   disciplina da Fase 1: validar cada incremento antes de seguir (analyze,
+   test, rodar de verdade).

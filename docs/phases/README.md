@@ -9,7 +9,7 @@
 
 | Fase | Objetivo (1 linha) | Status |
 |---|---|---|
-| [01 — Fundação](./fase-01-fundacao.md) | Projeto rodando (Flutter + Android), arquitetura base e primeira tela, sem lógica de automação ainda. | 🟡 em andamento |
+| [01 — Fundação](./fase-01-fundacao.md) | Projeto rodando (Flutter + Android), arquitetura base e primeira tela, sem lógica de automação ainda. | ✅ concluída (2026-08-13) |
 | [02 — Modelo e persistência](./fase-02-modelo-e-persistencia.md) | Modelo de automação (JSON declarativo) em Dart e Kotlin, com CRUD local simples (sem editor visual). | ⚪ não iniciada |
 | [03 — Motor de execução](./fase-03-motor-de-execucao.md) | Primeiros gatilhos e ações reais rodando em Kotlin (ex.: 1-2 triggers, 1-2 actions), disparados a partir de uma automação salva. | ⚪ não iniciada |
 | [04 — Editor visual](./fase-04-editor-visual.md) | UI para montar automações visualmente (escolher gatilho, adicionar/configurar ações), sem editar JSON à mão. | ⚪ não iniciada |
