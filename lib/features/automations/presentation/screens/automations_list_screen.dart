@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/native/native_automation_service.dart';
 import '../../domain/models/automation.dart';
 
 /// Provider temporário: sempre retorna lista vazia.
@@ -12,15 +13,47 @@ import '../../domain/models/automation.dart';
 /// por uma fonte real depois sem reescrever a tela.
 final automationsProvider = Provider<List<Automation>>((ref) => const []);
 
+final nativeAutomationServiceProvider = Provider<NativeAutomationService>(
+  (ref) => NativeAutomationService(),
+);
+
+/// Chama o "ping" nativo assim que algo observar este provider. Serve só
+/// para validar visualmente, nesta fase, que a bridge Flutter<->Kotlin
+/// está viva — sem nenhum significado de automação.
+final bridgePingProvider = FutureProvider<String>((ref) {
+  return ref.watch(nativeAutomationServiceProvider).ping();
+});
+
 class AutomationsListScreen extends ConsumerWidget {
   const AutomationsListScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final automations = ref.watch(automationsProvider);
+    final bridgePing = ref.watch(bridgePingProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Minhas automações')),
+      appBar: AppBar(
+        title: const Text('Minhas automações'),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(20),
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Text(
+              // Só um indicador de debug da Fase 1: prova que o
+              // MethodChannel Flutter<->Kotlin está respondendo.
+              switch (bridgePing) {
+                AsyncData(:final value) => 'Bridge nativa: $value',
+                AsyncError() => 'Bridge nativa: erro',
+                _ => 'Bridge nativa: consultando…',
+              },
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ),
+      ),
       body: automations.isEmpty
           ? const _EmptyState()
           : ListView.builder(
