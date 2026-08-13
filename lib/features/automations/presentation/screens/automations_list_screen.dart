@@ -4,19 +4,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/native/native_automation_service.dart';
 import '../../domain/models/automation.dart';
 
-/// Provider temporário: sempre retorna lista vazia.
-///
-/// Ainda não há persistência (isso é escopo da Fase 2) nem sincronização
-/// com o Kotlin (esqueleto da bridge é escopo da Fase 1, mas sem dado real
-/// fluindo ainda). Existe aqui só para a tela já nascer lendo de um
-/// provider, em vez de dado hardcoded direto no widget — facilita trocar
-/// por uma fonte real depois sem reescrever a tela.
-final automationsProvider = Provider<List<Automation>>((ref) => const []);
+/// Guarda a lista de automações em memória (nada é persistido em disco
+/// ainda — isso é a próxima aula da Fase 2). É um Notifier, não um Provider
+/// comum, porque precisa mudar ao longo do tempo (adicionar automação) e
+/// avisar a tela quando isso acontece.
+class AutomationsNotifier extends Notifier<List<Automation>> {
+  @override
+  List<Automation> build() => const [];
+
+  void add(Automation automation) {
+    state = [...state, automation];
+  }
+}
+
+final automationsProvider =
+    NotifierProvider<AutomationsNotifier, List<Automation>>
+      (AutomationsNotifier.new);
 
 final nativeAutomationServiceProvider = Provider<NativeAutomationService>(
-  (ref) => NativeAutomationService(),
+      (ref) => NativeAutomationService(),
 );
-
 /// Chama o "ping" nativo assim que algo observar este provider. Serve só
 /// para validar visualmente, nesta fase, que a bridge Flutter<->Kotlin
 /// está viva — sem nenhum significado de automação.
@@ -69,9 +76,13 @@ class AutomationsListScreen extends ConsumerWidget {
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           // Editor visual é escopo da Fase 4 — por enquanto só um placeholder.
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Editor de automações ainda não existe (Fase 4).'),
+          //automação de teste só para provar que o estado muda de verdade.
+          ref.read(automationsProvider.notifier).add(
+            Automation(
+                id: DateTime.now().millisecondsSinceEpoch.toString(),
+                name: 'Automação de teste ${automations.length + 1 }',
+                trigger: const AutomationTrigger(type: 'manual_test'),
+                actions: const [AutomationAction(type: 'noop')],
             ),
           );
         },
