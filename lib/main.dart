@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 
-void main() {
-  // ProviderScope precisa envolver todo o app para que qualquer widget
-  // abaixo consiga usar `ref.watch`/`ref.read` em providers do Riverpod.
+Future<void> main() async {
+  await Hive.initFlutter();
+  await Hive.openBox<Map>('automations');
   runApp(const ProviderScope(child: MovaFlowApp()));
 }
 
