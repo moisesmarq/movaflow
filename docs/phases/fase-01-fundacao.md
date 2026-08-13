@@ -56,8 +56,11 @@ funcionalidade.
 
 ## Decisões tomadas nesta fase
 
-_(preencher conforme forem sendo tomadas — ex.: nome final das pastas,
-biblioteca de tema, etc.)_
+- **2026-08-13**: escopo e DoD desta fase revisados e confirmados com o
+  estudante — seguir como proposto (git init já feito).
+
+_(demais decisões preenchidas conforme forem sendo tomadas — ex.: nome
+final das pastas, biblioteca de tema, etc.)_
 
 ## Retrospectiva
 
