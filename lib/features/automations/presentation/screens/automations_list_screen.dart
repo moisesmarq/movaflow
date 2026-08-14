@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:movaflow/features/automations/data/repositories/automations_repository.dart';
 
 import '../../../../core/native/native_automation_service.dart';
 import '../../domain/models/automation.dart';
@@ -10,9 +11,10 @@ import '../../domain/models/automation.dart';
 /// avisar a tela quando isso acontece.
 class AutomationsNotifier extends Notifier<List<Automation>> {
   @override
-  List<Automation> build() => const [];
+  List<Automation> build() => ref.read(automationsRepositoryProvider).getAll();
 
   void add(Automation automation) {
+    ref.read(automationsRepositoryProvider).save(automation);
     state = [...state, automation];
   }
 }
