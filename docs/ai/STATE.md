@@ -11,17 +11,17 @@
 foi fechado — ver [`docs/phases/fase-01-fundacao.md`](../phases/fase-01-fundacao.md)
 para o histórico completo (escopo, decisões, retrospectiva).
 
-**Próxima: Fase 2 — Modelo e persistência**, ainda não iniciada. Ver
+**Fase 2 — Modelo e persistência: 🟡 em andamento** desde 2026-08-13. Ver
 [`docs/phases/fase-02-modelo-e-persistencia.md`](../phases/fase-02-modelo-e-persistencia.md)
-(esqueleto, sem escopo/DoD fechado ainda) e o roteiro completo em
+para escopo, DoD (parcialmente fechado) e decisões, e o roteiro completo em
 [`docs/phases/README.md`](../phases/README.md).
 
 ## O que existe de fato no código (verificado em 2026-08-13)
 
-- Repositório git inicializado, 4 commits (scaffold+docs iniciais, deps,
-  estrutura+tela+router, bridge nativa).
-- `pubspec.yaml`: dependências base adicionadas —
-  `flutter_riverpod 3.3.2` e `go_router 17.5.0`, além do padrão do template.
+- Repositório git inicializado, 8 commits (Fase 1 completa + persistência
+  Hive da Fase 2 em andamento).
+- `pubspec.yaml`: `flutter_riverpod 3.3.2`, `go_router 17.5.0`,
+  `hive`/`hive_flutter`, além do padrão do template.
 - Estrutura de pastas feature-first:
   - `lib/core/theme/app_theme.dart` — tema Material 3 claro/escuro.
   - `lib/core/router/app_router.dart` — GoRouter, uma única rota (`/`).
@@ -30,20 +30,25 @@ para o histórico completo (escopo, decisões, retrospectiva).
   - `lib/features/automations/domain/models/automation.dart` — modelo
     `Automation`/`AutomationTrigger`/`AutomationAction` (JSON declarativo,
     `toJson`/`fromJson` manuais).
+  - `lib/features/automations/data/repositories/automations_repository.dart`
+    — interface `AutomationsRepository` + implementação
+    `HiveAutomationsRepository` (persistência local real).
   - `lib/features/automations/presentation/screens/automations_list_screen.dart`
-    — tela inicial, estado vazio, lê de providers Riverpod (ainda sem
-    persistência real).
-- `lib/main.dart` reescrito: `ProviderScope` + `MaterialApp.router`.
+    — tela inicial; `AutomationsNotifier` lê/escreve no repositório Hive
+    (não é mais só estado em memória). Botão "+" cria uma automação de
+    teste; ainda não há UI pra editar ou apagar.
+- `lib/main.dart`: `Hive.initFlutter()` + `Hive.openBox<Map>('automations')`
+  antes do `runApp`, dentro de `ProviderScope` + `MaterialApp.router`.
 - Android: `MainActivity.kt` trata o método `"ping"` via `MethodChannel`
   (canal `com.github.moisesmarq.movaflow/automations`) — esqueleto da
   bridge, sem motor de execução real. `EventChannel` ainda não existe
   (proposital — fica para a Fase 5).
-- `test/widget_test.dart` atualizado: testa a tela real do MovaFlow (estado
-  vazio), não mais o contador padrão.
-- Validado nesta sessão: `flutter analyze` e `flutter test` passam,
-  `flutter build apk --debug` compila sem erro, app instalado e executado
-  num emulador real sem crash, bridge nativa respondendo (`"pong"` visível
-  na tela). **Sincronização no Android Studio confirmada pelo estudante.**
+- `test/widget_test.dart`: 2 testes (estado vazio, adicionar automação),
+  usando `FakeAutomationsRepository` em memória via
+  `ProviderScope(overrides: ...)` — não depende do Hive real.
+- Validado nesta sessão: `flutter analyze`/`flutter test` passam, e teste
+  manual real no emulador — criar automação, matar o processo
+  (`am force-stop`), reabrir, e confirmar que os dados persistem.
 - `docs/adr/0001-automacoes-como-json-declarativo.md`: primeiro ADR,
   **aceito** — formaliza a decisão de automações como JSON declarativo,
   nunca código executável.
@@ -67,13 +72,13 @@ para o histórico completo (escopo, decisões, retrospectiva).
 
 ## Próximo passo sugerido
 
-1. Fazer o "Analisar" real da Fase 2 junto com o estudante: onde persistir
-   localmente (`SharedPreferences` vs. `Hive` vs. `sqflite`), se o schema
-   compartilhado Dart/Kotlin entra agora, se `freezed`/`json_serializable`
-   valem a pena neste ponto — ver as perguntas em aberto já listadas em
-   `docs/phases/fase-02-modelo-e-persistencia.md`.
-2. A partir das respostas, escrever o escopo/DoD completo da Fase 2 nesse
-   mesmo arquivo (hoje é só um esqueleto).
-3. Planejar as tarefas pequenas e implementar incrementalmente, com a mesma
-   disciplina da Fase 1: validar cada incremento antes de seguir (analyze,
-   test, rodar de verdade).
+Itens ainda abertos no DoD da Fase 2 (ver
+`docs/phases/fase-02-modelo-e-persistencia.md`):
+
+1. Expor `delete` na UI (o método já existe no repositório).
+2. Alguma forma de editar campos básicos de uma automação existente.
+3. Decidir: `freezed`/`json_serializable` entram agora ou os modelos
+   continuam manuais?
+4. Decidir: schema compartilhado Dart/Kotlin agora, ou mantido manual?
+5. Fechando esses pontos, atualizar o DoD, escrever a retrospectiva da
+   Fase 2 e fechar a fase (mesmo padrão usado pra fechar a Fase 1).
